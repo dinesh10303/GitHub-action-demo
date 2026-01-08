@@ -1,0 +1,52 @@
+name: build-deploy
+
+on:
+  push: develop
+
+jobs:
+
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+
+    - uses: actions/checkout@v6
+
+    - name: docker build
+      runs: |
+        docker build -t <image-registry-url>/<service-name>:{{ github.run_number }} .
+    
+    - name: docker login
+      runs: |
+        docker login -u <username> -p <password>
+
+    - name: docker push
+      runs: |
+        docker push <image-registry-url>/<service-name>:${{ github.run_number }}
+
+  deploy-to-dev:
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+
+    - uses: actions/checkout@v6
+
+    - name: deploy to k8s
+      runs: |
+        sed -i 's/latest/${{ github.run_number }}/g' k8s-manifests/*.yml
+        kubectl apply -f k8s-manifests/*.yml
+
+  deploy-to-qa:
+    runs-on: ubuntu-latest
+    needs: deploy-to-dev
+
+    steps:
+
+    - uses: actions/checkout@v6
+
+    - name: deploy to k8s
+      runs: |
+        sed -i 's/latest/${{ github.run_number }}/g' k8s-manifests/*.yml
+        kubectl apply -f k8s-manifests/*.yml
+
+

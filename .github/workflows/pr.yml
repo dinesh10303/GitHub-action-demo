@@ -1,0 +1,23 @@
+name: code quality check
+
+on:
+  pull_request: develop
+
+jobs:
+
+  code-quality:
+    runs-on: ubuntu-latest
+
+    steps:
+
+    - uses: actions/checkout@v6
+
+    - name: unit testing
+      runs: |
+        mvn test
+    
+    # - name: sonar check
+    #   uses: SonarSource/sonarqube-scan-action@<action version or sha1>
+    #   with:
+    #     projectBaseDir: app/src
+
